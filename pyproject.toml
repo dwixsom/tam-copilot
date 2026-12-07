@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tam-copilot"
+version = "0.1.0"
+description = "Multi-agent Cloud TAM copilot for customer account health, SLO triage, quota governance, and QBR prep built with Google ADK."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "google-adk[db]>=1.4.0",
+    "google-genai>=1.20.0",
+    "pydantic>=2.7.0",
+    "python-dotenv>=1.0.1",
+    "aiosqlite>=0.20.0",
+    "google-cloud-logging>=3.11.0",
+    "google-cloud-dlp>=3.24.0",
+    "google-cloud-secret-manager>=2.21.0",
+    "opentelemetry-api>=1.27.0",
+    "opentelemetry-sdk>=1.27.0",
+    "opentelemetry-exporter-gcp-trace>=1.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
