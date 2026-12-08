@@ -65,17 +65,14 @@ class TelemetryAuditPlugin(BasePlugin):
         key = self._tracking_key(tool_name, tool_context)
         self._inflight[key] = (call_id, start_ts, span)
 
-        logger.info(
-            "Tool call intent recorded before execution",
-            extra={
-                "event": "tool_intent",
-                "call_id": call_id,
-                "invocation_id": invocation_id,
-                "session_id": session_id,
-                "tool_name": tool_name,
-                "planned_args": self._redactor.scrub_value(tool_args),
-            },
-        )
+        logger.info("Tool call intent recorded before execution", extra={
+            "event": "tool_intent",
+            "call_id": call_id,
+            "invocation_id": invocation_id,
+            "session_id": session_id,
+            "tool_name": tool_name,
+            "planned_args": self._redactor.scrub_value(tool_args),
+        })
         return None
 
     async def after_tool_callback(
@@ -109,19 +106,16 @@ class TelemetryAuditPlugin(BasePlugin):
                 span.set_attribute("tam.error_code", str(error_code))
             span.end()
 
-        logger.info(
-            "Tool call outcome recorded after execution",
-            extra={
-                "event": "tool_outcome",
-                "call_id": call_id,
-                "invocation_id": invocation_id,
-                "session_id": session_id,
-                "tool_name": tool_name,
-                "outcome_status": outcome_status,
-                "error_code": error_code,
-                "latency_ms": latency_ms,
-            },
-        )
+        logger.info("Tool call outcome recorded after execution", extra={
+            "event": "tool_outcome",
+            "call_id": call_id,
+            "invocation_id": invocation_id,
+            "session_id": session_id,
+            "tool_name": tool_name,
+            "outcome_status": outcome_status,
+            "error_code": error_code,
+            "latency_ms": latency_ms,
+        })
         return None
 
     async def on_tool_error_callback(

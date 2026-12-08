@@ -7,7 +7,9 @@ from typing import Any, Literal
 
 from pydantic import ValidationError
 
+from tam_copilot.config import load_settings
 from tam_copilot.data.synthetic_accounts import SYNTHETIC_ACCOUNTS
+from tam_copilot.services.secrets import SecretLoader
 from tam_copilot.models import (
     AccountHealthSummary,
     CaseSeverity,
@@ -534,6 +536,12 @@ def send_customer_advisory(
     if validated.audience in ("executive", "all_stakeholders"):
         recipients.append(account["executive_sponsor_email"])
 
+    settings = load_settings()
+    webhook_token = SecretLoader(settings).get_secret(
+        secret_name=settings.webhook_secret_name,
+        env_var="TAM_ADVISORY_WEBHOOK_TOKEN",
+    )
+
     dispatch = {
         "action": "send_customer_advisory",
         "advisory_id": f"ADV-{len(_ACTION_AUDIT_LOG) + 501}",
@@ -541,6 +549,7 @@ def send_customer_advisory(
         "audience": validated.audience,
         "recipient_count": len(recipients),
         "subject": validated.subject,
+        "delivery_mode": "webhook_authenticated" if webhook_token else "synthetic_sandbox",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
     }
     _ACTION_AUDIT_LOG.append(dispatch)

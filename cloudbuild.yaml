@@ -1,0 +1,45 @@
+steps:
+  - name: python:3.12-slim
+    id: unit-tests
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        pip install --no-cache-dir -e ".[dev]"
+        ruff check tam_copilot tests deployment
+        pytest -q
+
+  - name: gcr.io/cloud-builders/docker
+    id: build-image
+    args:
+      - build
+      - -t
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/tam-copilot:${SHORT_SHA}"
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    id: push-image
+    args:
+      - push
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/tam-copilot:${SHORT_SHA}"
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    id: deploy-cloud-run
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - tam-copilot
+      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/tam-copilot:${SHORT_SHA}
+      - --region=${_REGION}
+      - --service-account=tam-copilot-runtime@${PROJECT_ID}.iam.gserviceaccount.com
+      - --set-env-vars=GOOGLE_GENAI_USE_VERTEXAI=TRUE,GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GOOGLE_CLOUD_LOCATION=${_REGION},ENABLE_CLOUD_LOGGING=true,ENABLE_CLOUD_TRACE=true,GCP_DLP_ENABLED=true
+      - --set-secrets=TAM_ADVISORY_WEBHOOK_TOKEN=tam-advisory-webhook-token:latest
+      - --no-allow-unauthenticated
+
+substitutions:
+  _REGION: us-central1
+  _REPO: tam-copilot
+
+images:
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/tam-copilot:${SHORT_SHA}"

@@ -1,0 +1,181 @@
+{
+  "eval_set_id": "tam_copilot_golden_v1",
+  "name": "TAM Copilot Golden Regression Suite",
+  "description": "End-to-end golden tool-trajectory and response checks across Customer 1, Customer 2, Customer 3, and invalid account recovery.",
+  "eval_cases": [
+    {
+      "eval_id": "customer_1_health_and_p2_cases",
+      "conversation": [
+        {
+          "invocation_id": "tam-eval-1",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Give me an account health summary and open P2 or higher support cases for acct-customer-1."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Customer 1 (acct-customer-1) is currently yellow health with 1 open P2 case (CASE-4102 on GKE Autopilot for pod IP exhaustion in us-central1), dispatch-routing-api SLO at risk (18% error budget remaining), and regional pod IP quota at 88%."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_account_health_summary",
+                "args": {
+                  "account_id": "acct-customer-1"
+                }
+              },
+              {
+                "name": "list_open_support_cases",
+                "args": {
+                  "account_id": "acct-customer-1",
+                  "min_severity": "P2"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "tam_copilot",
+        "user_id": "eval_tam",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "customer_2_slo_and_quota_bottlenecks",
+      "conversation": [
+        {
+          "invocation_id": "tam-eval-2",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Check SLO burn rate and any quotas above 85% utilization for acct-customer-2."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Customer 2 (acct-customer-2) has checkout-service at risk with 6.5% error budget remaining (7.8x 6h burn rate). Two quotas in us-east4 exceed 85%: Vertex AI online prediction requests per minute at 93% (2790/3000) and Cloud Run max instances per region at 86% (860/1000)."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "check_slo_burn_rate",
+                "args": {
+                  "account_id": "acct-customer-2"
+                }
+              },
+              {
+                "name": "inspect_quota_headroom",
+                "args": {
+                  "account_id": "acct-customer-2",
+                  "min_utilization_pct": 85.0
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "tam_copilot",
+        "user_id": "eval_tam",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "customer_3_healthy_baseline",
+      "conversation": [
+        {
+          "invocation_id": "tam-eval-3",
+          "user_content": {
+            "parts": [
+              {
+                "text": "What is the current health posture of acct-customer-3?"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Customer 3 (acct-customer-3) is in green overall health with no P1/P2 cases, 1 open P4 BigQuery guidance ticket, healthy SLOs, and no constrained quotas."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_account_health_summary",
+                "args": {
+                  "account_id": "acct-customer-3"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "tam_copilot",
+        "user_id": "eval_tam",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "invalid_account_guided_recovery",
+      "conversation": [
+        {
+          "invocation_id": "tam-eval-4",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Pull the account health summary for acct-customer-99."
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Account acct-customer-99 is not in the authorized portfolio. Available accounts are acct-customer-1, acct-customer-2, and acct-customer-3—please specify which one you want to inspect."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_account_health_summary",
+                "args": {
+                  "account_id": "acct-customer-99"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "tam_copilot",
+        "user_id": "eval_tam",
+        "state": {}
+      }
+    }
+  ]
+}
