@@ -28,6 +28,12 @@ from tam_copilot.guardrails import (
     requires_quota_increase_confirmation,
 )
 from tam_copilot.models import QbrBrief
+from tam_copilot.observability import (
+    PiiRedactor,
+    TelemetryAuditPlugin,
+    configure_logging,
+    configure_tracing,
+)
 from tam_copilot.prompts import (
     CASE_TRIAGE_INSTRUCTION,
     COORDINATOR_INSTRUCTION,
@@ -156,10 +162,14 @@ def build_agents(settings: Settings) -> Agent:
 def build_app(settings: Settings | None = None, extra_plugins: list[Any] | None = None) -> App:
     """Creates the top-level ADK App with plugins, compaction, caching, and HITL resumability."""
     resolved = settings or load_settings()
+    redactor = PiiRedactor(resolved)
+    configure_logging(resolved, redactor=redactor)
+    tracer = configure_tracing(resolved)
     coordinator = build_agents(resolved)
     plugins: list[Any] = [
         GlobalInstructionPlugin(global_instruction=GLOBAL_TAM_INSTRUCTION),
-        TamPolicyPlugin(settings=resolved),
+        TamPolicyPlugin(settings=resolved, scrub_fn=redactor.redact_text),
+        TelemetryAuditPlugin(redactor=redactor, tracer=tracer),
         ReflectAndRetryToolPlugin(max_retries=3),
         LoggingPlugin(),
     ]
